@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bishal's Creative Gallery | Professional Photography</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fjalla+One&family=Inter:wght@300;400;600;700&display=swap');
+        
+        :root {
+            /* Updated to the new Deep Charcoal Black color from the image */
+            --bg-color: #1C1917; 
+            --text-color: #fff;
+            --nav-bg: #1C1917;
+            --border-color: rgba(255, 255, 255, 0.08);
+            --dim-text: #888;
+            --overlay-bg: #fff;
+        }
+
+        .light-mode {
+            --bg-color: #fff;
+            --text-color: #1C1917;
+            --nav-bg: #fff;
+            --border-color: rgba(0, 0, 0, 0.1);
+            --dim-text: #666;
+            --overlay-bg: #f9f9f9;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: background-color 0.4s ease, color 0.4s ease;
+            scroll-behavior: smooth;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Navigation */
+        .nav-black {
+            background-color: var(--nav-bg);
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0;
+            border-bottom: 1px solid var(--border-color);
+            position: fixed;
+            top: 0; width: 100%; z-index: 1000;
+            transition: background-color 0.4s ease;
+        }
+
+        .nav-logo-box {
+            background-color: #fff;
+            width: 80px; height: 80px;
+            display: flex; align-items: center; justify-content: center;
+            color: #1C1917; font-size: 22px; font-family: 'Fjalla One', sans-serif;
+            flex-shrink: 0;
+        }
+        .light-mode .nav-logo-box { background-color: #1C1917; color: #fff; }
+
+        .nav-link-item {
+            color: var(--text-color); font-size: 13px; letter-spacing: 0.15em;
+            text-transform: uppercase; position: relative; font-family: 'Fjalla One', sans-serif;
+            transition: opacity 0.3s; background: transparent; border: none; cursor: pointer;
+        }
+
+        /* Full Screen Parallax Background */
+        .site-parallax-wrapper {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100vh;
+            z-index: 0; pointer-events: none; opacity: 0.25; 
+        }
+        .bg-image-full {
+            position: absolute; width: 100%; height: 120%;
+            top: -10%; left: 0;
+            transition: transform 0.1s ease-out;
+        }
+        .bg-image-full img { width: 100%; height: 100%; object-fit: cover; }
+
+        /* Overlays */
+        .full-overlay {
+            position: fixed; top: 80px; left: 0; width: 100%; height: calc(100vh - 80px);
+            background: var(--overlay-bg); color: #1C1917; z-index: 1100;
+            display: none; overflow-y: auto;
+            animation: slideUp 0.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+        @keyframes slideUp { from { transform: translateY(100%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        .full-overlay.active { display: flex; flex-direction: column; }
+
+        /* Sidebars Fix */
+        .side-bar { position: fixed; top: 50%; transform: translateY(-50%); z-index: 20; display: flex; flex-direction: column; align-items: center; }
+        .side-bar-left { left: 15px; }
+        .side-bar-right { right: 15px; gap: 40px; writing-mode: vertical-rl; text-transform: uppercase; font-size: 9px; letter-spacing: 0.2em; font-weight: bold; color: var(--dim-text); align-items: center; }
+
+        /* Theme Toggle Pill */
+        .theme-toggle-pill {
+            display: flex; flex-direction: column; background: #26211e;
+            border-radius: 50px; padding: 4px; width: 34px; height: 100px;
+            cursor: pointer; position: relative; overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.1); align-items: center; justify-content: space-around;
+        }
+        .theme-toggle-pill .slider {
+            position: absolute; top: 4px; width: 26px; height: 44px;
+            background: #fff; border-radius: 50px; transition: transform 0.4s ease; z-index: 1;
+        }
+        .light-mode .theme-toggle-pill { background: #eee; border-color: rgba(0,0,0,0.1); }
+        .light-mode .theme-toggle-pill .slider { background: #1C1917; transform: translateY(48px); }
+        .theme-toggle-pill .option { z-index: 2; font-size: 7px; font-weight: bold; color: #777; display: flex; flex-direction: column; align-items: center; gap: 1px; }
+        body:not(.light-mode) .option.dark-opt { color: #fff; }
+        body.light-mode .option.light-opt { color: #fff; }
+
+        /* Mobile Menu */
+        #mobile-menu-overlay {
+            position: fixed; inset: 0; background: #1C1917; z-index: 2000;
+            display: none; flex-direction: column; align-items: center; justify-content: center;
+            gap: 30px; animation: fadeIn 0.3s ease;
+        }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .mobile-link { font-family: 'Fjalla One'; font-size: 32px; color: #fff; text-transform: uppercase; letter-spacing: 0.1em; }
+
+        /* Footer Slider */
+        .footer-slider { width: 100%; overflow: hidden; background: #151210; position: relative; z-index: 10; border-top: 1px solid rgba(255,255,255,0.05); }
+        .slider-track { display: flex; width: calc(250px * 20); animation: scroll 40s linear infinite; }
+        @keyframes scroll { 0% { transform: translateX(0); } 100% { transform: translateX(calc(-250px * 10)); } }
+        .slider-image { width: 250px; height: 350px; flex-shrink: 0; object-fit: cover; border-right: 2px solid #1C1917; grayscale: 15%; transition: grayscale 0.3s; }
+        .slider-image:hover { grayscale: 0%; }
+
+        /* Calendar */
+        .calendar-grid-layout { display: grid; grid-template-columns: repeat(7, 1fr); gap: 1px; background-color: #eee; }
+        .calendar-cell { background-color: #fff; padding: 10px; min-height: 60px; cursor: pointer; transition: 0.2s; font-size: 13px; font-weight: 600; text-align: center; display: flex; align-items: center; justify-content: center; color: #1C1917; }
+        .calendar-cell:hover:not(.empty) { background-color: #f0f0f0; }
+        .calendar-cell.active { background-color: #1C1917; color: #fff; }
+        .calendar-cell.empty { background-color: #fafafa; cursor: default; }
+
+        /* Form Inputs */
+        .booking-input { width: 100%; border-bottom: 1px solid #ddd; padding: 15px 0; outline: none; transition: border-color 0.3s; background: transparent; text-transform: uppercase; font-size: 10px; letter-spacing: 0.2em; color: #1C1917; }
+        .booking-input:focus { border-color: #1C1917; }
+
+        /* Package Details */
+        .package-detail-item { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid #f0f0f0; font-size: 13px; color: #444; }
+        .package-detail-item i { color: #1C1917; font-size: 12px; }
+
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: var(--bg-color); }
+        ::-webkit-scrollbar-thumb { background: #444; }
+        
+        .nav-arrow {
+            position: absolute; top: 50%; transform: translateY(-50%);
+            color: #fff; font-size: 30px; cursor: pointer;
+            width: 60px; height: 60px; display: flex;
+            align-items: center; justify-content: center;
+            background: rgba(255,255,255,0.05); border-radius: 50%;
+            transition: all 0.3s; z-index: 3001;
+        }
+        .nav-arrow:hover { background: rgba(255,255,255,0.2); }
+    </style>
+</head>
+<body>
+
+    <!-- Full Screen Parallax Background -->
+    <div class="site-parallax-wrapper">
+        <div class="bg-image-full" id="main-parallax-bg">
+            <img src="https://www.alexbucklandphotography.co.uk/wp-content/uploads/2024/01/wedding-day-timeline-evening-couple-photo-uk-0001-2048x1371.jpg.webp" alt="Wedding Background">
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="nav-black">
+        <div class="nav-logo-box cursor-pointer" onclick="window.scrollTo(0,0); closeAllOverlays();">BCG</div>
+        <div class="hidden lg:flex gap-10">
+            <button onclick="window.scrollTo(0,0); closeAllOverlays();" class="nav-link-item">Home</button>
+            <button onclick="document.getElementById('portfolio-section').scrollIntoView(); closeAllOverlays();" class="nav-link-item">Portfolio</button>
+            <button onclick="openPricingOverlay()" class="nav-link-item">Pricing</button>
+            <button onclick="openAboutOverlay()" class="nav-link-item">About</button>
+            <button onclick="openContactOverlay()" class="nav-link-item">Contact</button>
+        </div>
+        <div class="flex items-center gap-4 lg:gap-6 pr-4 lg:pr-10">
+            <button onclick="toggleFullScreen()" class="nav-link-item hidden sm:block"><i class="far fa-square"></i></button>
+            <button onclick="toggleMobileMenu()" class="lg:hidden nav-link-item text-xl"><i class="fas fa-bars"></i></button>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu -->
+    <div id="mobile-menu-overlay">
+        <button onclick="toggleMobileMenu()" class="absolute top-8 right-8 text-white text-2xl"><i class="fas fa-times"></i></button>
+        <button onclick="toggleMobileMenu(); window.scrollTo(0,0); closeAllOverlays();" class="mobile-link">Home</button>
+        <button onclick="toggleMobileMenu(); document.getElementById('portfolio-section').scrollIntoView(); closeAllOverlays();" class="mobile-link">Portfolio</button>
+        <button onclick="toggleMobileMenu(); openPricingOverlay();" class="mobile-link">Pricing</button>
+        <button onclick="toggleMobileMenu(); openAboutOverlay();" class="mobile-link">About</button>
+        <button onclick="toggleMobileMenu(); openContactOverlay();" class="mobile-link">Contact</button>
+    </div>
+
+    <!-- Sidebars -->
+    <div class="side-bar side-bar-left hidden md:flex">
+        <div class="theme-toggle-pill" onclick="toggleTheme()">
+            <div class="slider"></div>
+            <div class="option dark-opt"><i class="fas fa-moon"></i><span>DARK</span></div>
+            <div class="option light-opt"><i class="fas fa-sun"></i><span>LIGHT</span></div>
+        </div>
+    </div>
+    <div class="side-bar side-bar-right hidden md:flex">
+        <a href="#" class="hover:text-white transition">INSTAGRAM <i class="fab fa-instagram mr-2"></i></a>
+        <a href="#" class="hover:text-white transition">FACEBOOK <i class="fab fa-facebook-f mr-2"></i></a>
+    </div>
+
+    <!-- Hero -->
+    <section class="h-screen flex flex-col justify-center items-center text-center px-6 relative z-10">
+        <h2 class="font-['Fjalla_One'] text-3xl md:text-7xl uppercase max-w-5xl leading-tight">
+            Bishal's Creative Gallery <span class="text-gray-400/80">is a full-service photography studio offering wedding, portrait, and product photography.</span>
+        </h2>
+        <div class="mt-12 flex flex-col sm:flex-row gap-6 text-white">
+            <button onclick="document.getElementById('portfolio-section').scrollIntoView()" class="border border-white/20 px-10 py-4 text-[10px] uppercase font-bold tracking-widest hover:bg-white hover:text-black transition">Explore Portfolio</button>
+            <button onclick="openBookingOverlay('home')" class="bg-white text-black px-10 py-4 text-[10px] uppercase font-bold tracking-widest hover:bg-gray-200 transition">Book Now</button>
+        </div>
+    </section>
+
+    <!-- Stats -->
+    <section class="py-24 border-y border-white/5 bg-[#12100E]/60 backdrop-blur-sm relative z-10">
+        <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 text-center gap-12 text-white">
+            <div><div class="text-5xl font-['Fjalla_One']"><span class="counter" data-target="5">0</span><i class="fas fa-star text-yellow-500 text-lg ml-2"></i></div><p class="text-[10px] uppercase font-bold opacity-40 mt-2">Rating</p></div>
+            <div><div class="text-5xl font-['Fjalla_One']"><span class="counter" data-target="2000">0</span>+</div><p class="text-[10px] uppercase font-bold opacity-40 mt-2">Events Done</p></div>
+            <div><div class="text-5xl font-['Fjalla_One']"><span class="counter" data-target="9">0</span>+</div><p class="text-[10px] uppercase font-bold opacity-40 mt-2">Years Exp</p></div>
+        </div>
+    </section>
+
+    <!-- Portfolio Grid -->
+    <section id="portfolio-section" class="py-24 bg-[#0F0D0B]/95 relative z-10 px-6">
+        <div class="max-w-7xl mx-auto">
+            <h2 class="text-5xl font-['Fjalla_One'] uppercase mb-16 text-white">Portfolio</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div class="h-[400px] md:h-[450px] relative group overflow-hidden cursor-pointer" onclick="openSubGallery('wedding')">
+                    <img src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=800&q=80" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition duration-700">
+                    <div class="absolute bottom-6 left-6 font-['Fjalla_One'] text-xl uppercase tracking-widest text-white">Wedding</div>
+                </div>
+                <div class="h-[400px] md:h-[450px] relative group overflow-hidden cursor-pointer" onclick="openSubGallery('birthday')">
+                    <img src="https://images.unsplash.com/photo-1530103043960-ef38714abb15?auto=format&fit=crop&w=800&q=80" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition duration-700">
+                    <div class="absolute bottom-6 left-6 font-['Fjalla_One'] text-xl uppercase tracking-widest text-white">Birthday</div>
+                </div>
+                <div class="h-[400px] md:h-[450px] relative group overflow-hidden cursor-pointer" onclick="openSubGallery('pre-wedding')">
+                    <img src="https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=800&q=80" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition duration-700">
+                    <div class="absolute bottom-6 left-6 font-['Fjalla_One'] text-xl uppercase tracking-widest text-white">Pre-Wedding</div>
+                </div>
+                <div class="h-[400px] md:h-[450px] relative group overflow-hidden cursor-pointer" onclick="openSubGallery('anniversary')">
+                    <img src="https://images.unsplash.com/photo-1515934751635-c81c6bc9a2d8?auto=format&fit=crop&w=800&q=80" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition duration-700">
+                    <div class="absolute bottom-6 left-6 font-['Fjalla_One'] text-xl uppercase tracking-widest text-white">Anniversary</div>
+                </div>
+                <div class="h-[400px] md:h-[450px] relative group overflow-hidden cursor-pointer" onclick="openSubGallery('corporate')">
+                    <img src="https://images.unsplash.com/photo-1515187029135-18ee286d815b?auto=format&fit=crop&w=800&q=80" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition duration-700">
+                    <div class="absolute bottom-6 left-6 font-['Fjalla_One'] text-xl uppercase tracking-widest text-white">Corporate</div>
+                </div>
+                <div class="h-[400px] md:h-[450px] relative group overflow-hidden cursor-pointer" onclick="openSubGallery('product')">
+                    <img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=80" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition duration-700">
+                    <div class="absolute bottom-6 left-6 font-['Fjalla_One'] text-xl uppercase tracking-widest text-white">Product Shoot</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer Slider -->
+    <div class="footer-slider relative z-10">
+        <div class="slider-track">
+            <img src="https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=400&q=80" class="slider-image">
+            <img src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=400&q=80" class="slider-image">
+            <img src="https://images.unsplash.com/photo-1537633552985-df8429e8048b?auto=format&fit=crop&w=400&q=80" class="slider-image">
+            <img src="https://images.unsplash.com/photo-1465495910483-04d08a5a9c6a?auto=format&fit=crop&w=400&q=80" class="slider-image">
+            <img src="https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=400&q=80" class="slider-image">
+            <!-- Loop -->
+            <img src="https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=400&q=80" class="slider-image">
+            <img src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=400&q=80" class="slider-image">
+            <img src="https://images.unsplash.com/photo-1537633552985-df8429e8048b?auto=format&fit=crop&w=400&q=80" class="slider-image">
+            <img src="https://images.unsplash.com/photo-1465495910483-04d08a5a9c6a?auto=format&fit=crop&w=400&q=80" class="slider-image">
+            <img src="https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=400&q=80" class="slider-image">
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="py-12 text-center text-gray-600 text-[10px] uppercase font-bold tracking-[0.4em] relative z-10 bg-[#0F0D0B]">
+        © 2026 Bishal's Creative Gallery
+    </footer>
+
+    <!-- PRICING OVERLAY -->
+    <div id="pricing-overlay" class="full-overlay p-6 md:p-12 lg:p-20">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex justify-between items-center mb-12">
+                <h2 class="text-3xl md:text-4xl font-['Fjalla_One'] uppercase">Investments</h2>
+                <button onclick="closePricingOverlay()" class="text-[10px] font-bold uppercase tracking-widest"><i class="fas fa-times mr-2"></i>Close</button>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16">
+                <div class="space-y-10">
+                    <div class="bg-white p-6 md:p-10 shadow-2xl border border-gray-100 rounded-lg">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8 text-[#1C1917]">
+                            <div>
+                                <label class="text-[10px] font-bold uppercase text-gray-400 mb-2 block">Event Category</label>
+                                <select id="serviceType" onchange="changeService()" class="w-full border-b border-gray-200 py-3 outline-none font-bold text-sm uppercase font-['Fjalla_One'] bg-transparent text-[#1C1917]">
+                                    <option value="wedding">💍 Wedding Packages</option>
+                                    <option value="birthday">🎂 Birthday Packages</option>
+                                    <option value="prewedding">✨ Pre/Post Wedding</option>
+                                    <option value="photography">📸 Only Photography</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="text-[10px] font-bold uppercase text-gray-400 mb-2 block">Package</label>
+                                <select id="packageType" onchange="updatePrice()" class="w-full border-b border-gray-200 py-3 outline-none font-bold text-sm uppercase font-['Fjalla_One'] bg-transparent text-[#1C1917]"></select>
+                            </div>
+                        </div>
+
+                        <div class="space-y-4">
+                            <label class="text-[10px] font-bold uppercase text-gray-400 mb-2 block">Add-ons</label>
+                            <label class="flex items-center gap-3 cursor-pointer text-[10px] font-bold uppercase text-[#1C1917]">
+                                <input type="checkbox" class="addon-check w-4 h-4 accent-[#1C1917]" onchange="updatePrice()" value="5000"> Drone Coverage (+5k)
+                            </label>
+                            <label class="flex items-center gap-3 cursor-pointer text-[10px] font-bold uppercase text-[#1C1917]">
+                                <input type="checkbox" class="addon-check w-4 h-4 accent-[#1C1917]" onchange="updatePrice()" value="4000"> Luxury Album (+4k)
+                            </label>
+                        </div>
+
+                        <div class="mt-8 pt-8 border-t border-gray-50 text-[#1C1917]">
+                            <label class="text-[10px] font-bold uppercase text-gray-400 mb-2 block">Extra Coverage (hrs)</label>
+                            <input type="number" id="duration-hrs" value="5" min="1" oninput="updatePrice()" class="w-20 border-b border-gray-200 py-2 font-bold text-xl outline-none text-center bg-transparent">
+                            <span class="text-[9px] uppercase font-bold text-gray-400 ml-4">+2000৳ per extra hr</span>
+                        </div>
+
+                        <div class="mt-12 flex justify-between items-end gap-4 text-[#1C1917]">
+                            <div><p class="text-[10px] font-bold uppercase text-gray-400">Estimate</p><h3 class="text-4xl md:text-6xl font-['Fjalla_One']"><span id="totalPrice">13,000</span>৳</h3></div>
+                            <button onclick="openBookingOverlay('pricing')" class="bg-[#1C1917] text-white px-8 py-4 md:px-10 md:py-5 font-['Fjalla_One'] uppercase text-xs hover:scale-105 transition shrink-0">Book Now</button>
+                        </div>
+                    </div>
+
+                    <details class="terms-details">
+                        <summary>Terms & Conditions <i class="fas fa-chevron-down text-[10px]"></i></summary>
+                        <div class="terms-content space-y-4 text-[#1C1917] text-sm">
+                            <p><strong>১. বুকিং ও পেমেন্ট:</strong> বুকিং কনফার্ম করতে নির্দিষ্ট অ্যাডভান্স (৩০%) পরিশোধ করতে হবে। অ্যাডভান্স নন-রিফান্ডেবল।</p>
+                            <p><strong>২. ক্যান্সেলেশন:</strong> তারিখ পরিবর্তন করতে অন্তত ৭ দিন আগে জানাতে হবে।</p>
+                        </div>
+                    </details>
+                </div>
+
+                <div class="space-y-8">
+                    <h3 id="detail-title" class="text-3xl md:text-4xl font-['Fjalla_One'] uppercase tracking-tighter text-[#1C1917]">Package Details</h3>
+                    <div id="detail-list" class="space-y-1 border-t border-gray-100 pt-6"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- BOOKING -->
+    <div id="booking-overlay" class="full-overlay p-6 md:p-12 lg:p-24">
+        <div class="max-w-6xl mx-auto">
+            <div class="flex justify-between items-center mb-12">
+                <button onclick="handleBookingBack()" class="text-[10px] font-bold uppercase tracking-widest"><i class="fas fa-chevron-left mr-2"></i> Back</button>
+                <h2 class="text-2xl md:text-3xl font-['Fjalla_One'] uppercase">Reservation</h2>
+                <div class="w-10"></div>
+            </div>
+            <div id="booking-step-1" class="grid grid-cols-1 lg:grid-cols-3 gap-10 md:gap-16">
+                <div>
+                    <h3 class="text-4xl font-['Fjalla_One'] uppercase mb-6">Availability</h3>
+                    <div class="p-8 bg-gray-50 border border-gray-100"><p class="text-[10px] font-bold uppercase text-gray-400 mb-2">Selected Date</p><p id="display-date" class="font-bold text-2xl uppercase font-['Fjalla_One'] tracking-widest">None</p></div>
+                </div>
+                <div class="lg:col-span-2 bg-white p-6 md:p-8 shadow-2xl border border-gray-100">
+                    <div class="flex justify-between items-center mb-8"><h4 id="month-year-label" class="font-['Fjalla_One'] text-xl uppercase">April 2026</h4><div class="flex gap-4"><button onclick="changeMonth(-1)"><i class="fas fa-chevron-left"></i></button><button onclick="changeMonth(1)"><i class="fas fa-chevron-right"></i></button></div></div>
+                    <div class="calendar-grid-layout" id="calendar-grid"></div>
+                    <div class="mt-10 flex justify-end"><button id="next-step-btn" onclick="showBookingForm()" class="bg-[#1C1917] text-white px-10 py-4 font-['Fjalla_One'] uppercase opacity-20 cursor-not-allowed" disabled>Next</button></div>
+                </div>
+            </div>
+            <div id="booking-step-2" class="hidden max-w-xl mx-auto space-y-8">
+                <h3 class="text-4xl md:text-5xl font-['Fjalla_One'] uppercase text-center">Your Details</h3>
+                <form onsubmit="event.preventDefault(); submitFinalBooking();" class="space-y-8">
+                    <input type="text" placeholder="NAME" class="booking-input" required>
+                    <div class="grid grid-cols-2 gap-8"><input type="tel" placeholder="PHONE" class="booking-input" required><input type="email" placeholder="EMAIL" class="booking-input" required></div>
+                    <input type="text" placeholder="EVENT VENUE / LOCATION" class="booking-input" required>
+                    <button type="submit" class="w-full bg-[#1C1917] text-white py-6 font-['Fjalla_One'] uppercase text-sm shadow-xl">Confirm Request</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ABOUT OVERLAY -->
+    <div id="about-overlay" class="full-overlay p-6 md:p-12 lg:p-24">
+        <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-10 md:gap-16">
+            <div class="h-[400px] md:h-[600px] bg-gray-100 grayscale overflow-hidden shadow-2xl rounded-lg"><img src="https://images.unsplash.com/photo-1554080353-a576cf803bda?auto=format&fit=crop&w=800&q=80" class="w-full h-full object-cover"></div>
+            <div class="flex flex-col justify-center space-y-8">
+                <h2 class="text-6xl font-['Fjalla_One'] uppercase">Founder</h2>
+                <div class="text-gray-600 space-y-4 text-sm leading-relaxed">
+                    <p class="font-bold text-[#1C1917] text-lg">Welcome to Bishal's Creative Gallery, led by owner Bishal Mahmud.</p>
+                    <p>Capturing beautiful moments that tell your story perfectly.</p>
+                    <div class="pt-6 flex gap-6">
+                        <a href="https://www.facebook.com/bishalscreative" target="_blank" class="flex items-center gap-3 group text-[#1C1917]">
+                            <i class="fab fa-facebook-f text-xl group-hover:text-blue-600 transition"></i>
+                            <span class="text-[10px] font-bold uppercase tracking-widest">Facebook</span>
+                        </a>
+                        <a href="https://www.instagram.com/bishal_mahmud/" target="_blank" class="flex items-center gap-3 group text-[#1C1917]">
+                            <i class="fab fa-instagram text-xl group-hover:text-pink-600 transition"></i>
+                            <span class="text-[10px] font-bold uppercase tracking-widest">Instagram</span>
+                        </a>
+                    </div>
+                </div>
+                <button onclick="closeAllOverlays()" class="text-[10px] font-bold uppercase tracking-widest mt-4">Close Window</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CONTACT OVERLAY -->
+    <div id="contact-overlay" class="full-overlay p-6 md:p-12 lg:p-20">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex justify-between items-center mb-12">
+                <h2 class="text-3xl md:text-5xl font-['Fjalla_One'] uppercase text-[#1C1917]">Contact Details</h2>
+                <button onclick="closeContactOverlay()" class="text-[10px] font-bold uppercase tracking-widest text-[#1C1917]"><i class="fas fa-times mr-2"></i>Close</button>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-16">
+                <div class="space-y-12">
+                    <div class="contact-info-block text-[#1C1917]">
+                        <div class="info-row"><i class="fas fa-map-marker-alt"></i><div><p class="info-label">Studio</p><p class="info-value">Joleswaritola kalimondir, Shahid Abdul jobbar Road, Bogura, 5800</p></div></div>
+                        <div class="info-row"><i class="far fa-clock"></i><div><p class="info-label">Hours</p><p class="info-value font-bold text-green-700 uppercase text-xs">Always Open</p></div></div>
+                        <div class="info-row"><i class="fab fa-instagram"></i><div><p class="info-label">Instagram</p><p class="info-value">@bishals_creative_gallery</p></div></div>
+                        <div class="info-row"><i class="fas fa-phone-alt"></i><div><p class="info-label">WhatsApp</p><p class="info-value">01791-210712</p></div></div>
+                    </div>
+                    <div class="pt-10 border-t border-gray-100">
+                        <p class="info-label mb-6">Send Message</p>
+                        <form onsubmit="event.preventDefault(); submitFinalBooking();" class="space-y-6">
+                            <input type="text" placeholder="NAME" class="booking-input" required>
+                            <input type="email" placeholder="EMAIL" class="booking-input" required>
+                            <textarea placeholder="MESSAGE" class="booking-input" rows="3"></textarea>
+                            <button type="submit" class="bg-[#1C1917] text-white px-10 py-4 font-['Fjalla_One'] uppercase text-xs">Submit</button>
+                        </form>
+                    </div>
+                </div>
+                <div class="space-y-6">
+                    <div class="map-container shadow-xl"><iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d116368.10656066221!2d89.30825313906251!3d24.8465228!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x39fc54e602283e7b%3A0xb304b500366b42b7!2sJoleswaritola%20Kalimondir!5e0!3m2!1sen!2sbd!4v1700000000000!5m2!1sen!2sbd" width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy"></iframe></div>
+                    <a href="https://maps.app.goo.gl/CpixtFn8u9CjdzpD9" target="_blank" class="block w-full bg-[#1C1917] text-white text-center py-4 font-['Fjalla_One'] uppercase tracking-widest">Open Maps</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- GALLERY VIEW -->
+    <div id="sub-gallery-overlay" class="full-overlay bg-black !top-0 !h-full text-white p-6 lg:p-12">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex justify-between items-center mb-12 sticky top-0 bg-black py-4 z-20 text-white">
+                <button onclick="closeSubGallery()" class="text-[10px] font-bold uppercase text-white"><i class="fas fa-chevron-left mr-2"></i> Categories</button>
+                <h2 id="sub-title" class="text-xl md:text-2xl font-['Fjalla_One'] uppercase text-white">Gallery</h2>
+                <div class="w-10"></div>
+            </div>
+            <div id="sub-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 text-white"></div>
+        </div>
+    </div>
+
+    <!-- Lightbox with Slide Capability -->
+    <div id="lightbox" class="fixed inset-0 bg-black/98 z-[3000] hidden items-center justify-center p-6" onclick="closeLightbox(event)">
+        <button onclick="prevImage(event)" class="nav-arrow nav-arrow-left"><i class="fas fa-chevron-left"></i></button>
+        <div class="max-w-full max-h-full flex flex-col items-center">
+            <img id="lightbox-img" src="" class="max-w-full max-h-[85vh] object-contain shadow-2xl">
+            <p id="lightbox-caption" class="mt-4 text-[10px] font-bold uppercase tracking-[0.3em] text-white/50"></p>
+        </div>
+        <button onclick="nextImage(event)" class="nav-arrow nav-arrow-right"><i class="fas fa-chevron-right"></i></button>
+    </div>
+
+    <script>
+        const pricingMasterData = {
+            wedding: {
+                '13000': { name: '🥈 Silver Package', baseHrs: 5, details: ['1 Professional Photographer', '1 Assistant Cinematographer', 'Duration: 5 Hours', 'Unlimited Photos (Post-Processed)', '30 Specially Edited Photos', 'Full HD Video (Trailer + Full)', 'Delivery: Drive / Pen Drive'] },
+                '18000': { name: '🥇 Gold Package', baseHrs: 5, details: ['1 Chief Photographer', '1 Top Cinematographer', 'Duration: 5 Hours', 'Unlimited Photos', '50 Specially Edited Photos', '50 Prints (4R Size)', 'Exclusive Portrait Light Setup'] },
+                '30000': { name: '💎 Most Premium Combo', baseHrs: 6, details: ['1 Chief + 1 Associate Photographer', '2 Top Cinematographers + Drone', 'Duration: 6 Hours', '80 Specially Edited Photos', '1 Premium Album (12"x15")', 'Full HD cinematic output', 'Same Day Edit (Optional)'] }
+            },
+            birthday: {
+                '6000': { name: '🥈 Joyful Package', baseHrs: 2, details: ['1 Professional Photographer', 'Duration: 2 Hours', 'Unlimited Photos (Post-Processed)', '15 Specially Edited Photos', 'Short 1-2 min highlight reel', 'Delivery: Google Drive / Pen Drive'] },
+                '10000': { name: '🥇 Celebration Package', baseHrs: 4, details: ['1 Prof Photographer + 1 Assistant', 'Duration: 3-4 Hours', '30 Specially Edited Photos', '20 Prints (4R)', 'Portrait Light Setup', 'Full Event Video 10-15 min'] },
+                '15000': { name: '💎 Grand Bash Package', baseHrs: 5, details: ['1 Chief Photographer + 1 Associate', 'Duration: 5 Hours', '50 Specially Edited Photos', 'Premium Album (12"x15")', 'Full Event Video 20-30 min', 'Decoration Shots Included'] }
+            },
+            prewedding: {
+                '10000': { name: '🥈 Romance Package', baseHrs: 3, details: ['1 Professional Photographer', 'Duration: 3 Hours', 'Unlimited Photos (Post-Processed)', '15 Specially Edited Photos', 'Short Highlight 1-2 min', 'Delivery: Drive / Pen Drive'] },
+                '18000': { name: '🥇 Ever After Package', baseHrs: 4, details: ['1 Chief Photographer + 1 Assistant', 'Duration: 3-4 Hours', 'Unlimited Photos', '30 Specially Edited Photos', '20 Prints (4R)', 'Full Video 10-15 min', 'Exclusive Portrait Light Setup'] }
+            },
+            photography: {
+                '6000': { name: '🥉 Basic Photography', baseHrs: 3, details: ['1 Professional Photographer', 'Coverage: 3 Hours', 'Unlimited Photos (Post-Processed)', '20 Specially Edited Photos', 'Delivery: Google Drive / Pen Drive'] },
+                '12000': { name: '🥈 Standard Photography', baseHrs: 5, details: ['2 Professional Photographers', 'Coverage: 5 Hours', 'Unlimited Photos (Post-Processed)', '100 Specially Edited Photos', 'Delivery: Google Drive / Pen Drive'] },
+                '18000': { name: '🥇 Premium Photography', baseHrs: 8, details: ['1 Chief + 2 Senior Photographers', 'Coverage: Full Event (6-8 Hours)', 'Unlimited Photos', '100 Specially Edited Photos', '40 Prints (4R)', 'Exclusive Portrait Light Setup'] }
+            }
+        };
+
+        const galleryData = {
+            'wedding': ['https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=800&q=80', 'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=800&q=80'],
+            'birthday': ['https://images.unsplash.com/photo-1530103043960-ef38714abb15?auto=format&fit=crop&w=800&q=80'],
+            'pre-wedding': ['https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=800&q=80'],
+            'anniversary': ['https://images.unsplash.com/photo-1515934751635-c81c6bc9a2d8?auto=format&fit=crop&w=800&q=80'],
+            'corporate': ['https://images.unsplash.com/photo-1515187029135-18ee286d815b?auto=format&fit=crop&w=800&q=80'],
+            'product': ['https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=80']
+        };
+
+        let currentYear = 2026; let currentMonth = 3; let selectedDate = null; let bookingSource = 'home';
+        let currentGalleryImages = []; let currentImageIndex = 0;
+        const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+        function changeService() {
+            const s = document.getElementById('serviceType').value;
+            const p = document.getElementById('packageType');
+            p.innerHTML = '';
+            for(let key in pricingMasterData[s]) {
+                const opt = document.createElement('option');
+                opt.value = key; opt.innerText = `${pricingMasterData[s][key].name} — ${parseInt(key).toLocaleString()}৳`;
+                p.appendChild(opt);
+            }
+            updatePrice();
+        }
+
+        function updatePrice() {
+            const s = document.getElementById('serviceType').value;
+            const pkgV = document.getElementById('packageType').value;
+            const hrsI = document.getElementById('duration-hrs');
+            const data = pricingMasterData[s][pkgV];
+            if(!data) return;
+            hrsI.min = data.baseHrs;
+            if(parseInt(hrsI.value) < data.baseHrs) hrsI.value = data.baseHrs;
+            let total = parseInt(pkgV) + (parseInt(hrsI.value) - data.baseHrs) * 2000;
+            document.querySelectorAll('.addon-check').forEach(a => { if(a.checked) total += parseInt(a.value); });
+            document.getElementById('totalPrice').innerText = total.toLocaleString();
+            document.getElementById('detail-title').innerText = `${data.name} Details`;
+            const list = document.getElementById('detail-list'); list.innerHTML = '';
+            data.details.forEach(d => list.innerHTML += `<div class="package-detail-item"><i class="fas fa-check"></i><span>${d}</span></div>`);
+        }
+
+        function openPricingOverlay() { closeAllOverlays(); document.getElementById('pricing-overlay').style.display='block'; document.body.style.overflow='hidden'; changeService(); }
+        function openBookingOverlay(src) { bookingSource = src; closeAllOverlays(); document.getElementById('booking-overlay').style.display='block'; document.body.style.overflow='hidden'; renderCalendar(); }
+        function handleBookingBack() { if(bookingSource === 'pricing') openPricingOverlay(); else closeAllOverlays(); }
+        function openAboutOverlay() { closeAllOverlays(); document.getElementById('about-overlay').style.display='block'; document.body.style.overflow='hidden'; }
+        function openContactOverlay() { closeAllOverlays(); document.getElementById('contact-overlay').style.display='block'; document.body.style.overflow='hidden'; }
+        function closePricingOverlay() { document.getElementById('pricing-overlay').style.display='none'; document.body.style.overflow='auto'; }
+        function closeContactOverlay() { document.getElementById('contact-overlay').style.display='none'; document.body.style.overflow='auto'; }
+        function closeSubGallery() { document.getElementById('sub-gallery-overlay').style.display='none'; document.body.style.overflow='auto'; }
+        function closeAllOverlays() { 
+            document.querySelectorAll('.full-overlay').forEach(o => o.style.display='none'); 
+            document.getElementById('mobile-menu-overlay').style.display='none';
+            document.body.style.overflow='auto'; 
+        }
+
+        function toggleTheme() { document.body.classList.toggle('light-mode'); }
+        function toggleMobileMenu() { const m = document.getElementById('mobile-menu-overlay'); m.style.display = (m.style.display==='flex'?'none':'flex'); }
+        function toggleFullScreen() { if(!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); }
+        function changeMonth(d) { currentMonth += d; if(currentMonth<0){currentMonth=11;currentYear--;}else if(currentMonth>11){currentMonth=0;currentYear++;} renderCalendar(); }
+        
+        function renderCalendar() {
+            const grid = document.getElementById('calendar-grid'); document.getElementById('month-year-label').innerText = `${months[currentMonth]} ${currentYear}`;
+            grid.innerHTML = ''; const start = new Date(currentYear, currentMonth, 1).getDay(); const days = new Date(currentYear, currentMonth+1, 0).getDate();
+            for(let i=0; i<start; i++) grid.innerHTML += `<div class="calendar-cell empty"></div>`;
+            for(let d=1; d<=days; d++) {
+                const active = (selectedDate && selectedDate.d === d && selectedDate.m === currentMonth && selectedDate.y === currentYear) ? 'active' : '';
+                grid.innerHTML += `<div class="calendar-cell ${active}" onclick="selectDate(${d})">${d}</div>`;
+            }
+        }
+        function selectDate(d) {
+            selectedDate = { d, m: currentMonth, y: currentYear };
+            document.getElementById('display-date').innerText = `${d}/${currentMonth+1}/${currentYear}`;
+            const btn = document.getElementById('next-step-btn'); btn.disabled = false; btn.style.opacity = 1; btn.style.cursor='pointer';
+            renderCalendar();
+        }
+        function showBookingForm() { document.getElementById('booking-step-1').classList.add('hidden'); document.getElementById('booking-step-2').classList.remove('hidden'); }
+        function submitFinalBooking() { alert('Success! Inquiry Received.'); closeAllOverlays(); }
+
+        window.addEventListener('scroll', () => {
+            const y = window.scrollY;
+            const bg = document.getElementById('main-parallax-bg');
+            if(bg) bg.style.transform = `translateY(${y * 0.15}px)`;
+        });
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(e => {
+                if(e.isIntersecting) {
+                    const c = e.target; const t = +c.getAttribute('data-target'); let curr = 0;
+                    const upd = () => { if(curr < t) { curr += Math.ceil(t/50); c.innerText = Math.min(curr, t); setTimeout(upd, 30); } else c.innerText = t; };
+                    upd(); observer.unobserve(c);
+                }
+            });
+        }, { threshold: 0.5 });
+        document.querySelectorAll('.counter').forEach(c => observer.observe(c));
+
+        function openSubGallery(cat) {
+            closeAllOverlays(); const grid = document.getElementById('sub-grid'); document.getElementById('sub-title').innerText = cat; grid.innerHTML = '';
+            currentGalleryImages = galleryData[cat] || [];
+            if(currentGalleryImages.length > 0) {
+                currentGalleryImages.forEach((src, index) => {
+                    grid.innerHTML += `<div class="h-64 md:h-80 cursor-pointer overflow-hidden rounded bg-neutral-900 shadow-xl" onclick="openLightbox(${index})"><img src="${src}" class="w-full h-full object-cover hover:scale-105 transition duration-700 text-white"></div>`;
+                });
+            }
+            document.getElementById('sub-gallery-overlay').style.display = 'flex'; document.body.style.overflow = 'hidden';
+        }
+
+        function openLightbox(index) {
+            currentImageIndex = index;
+            updateLightboxUI();
+            document.getElementById('lightbox').style.display = 'flex';
+        }
+
+        function updateLightboxUI() {
+            const src = currentGalleryImages[currentImageIndex];
+            document.getElementById('lightbox-img').src = src;
+        }
+
+        function nextImage(e) {
+            if(e) e.stopPropagation();
+            currentImageIndex = (currentImageIndex + 1) % currentGalleryImages.length;
+            updateLightboxUI();
+        }
+
+        function prevImage(e) {
+            if(e) e.stopPropagation();
+            currentImageIndex = (currentImageIndex - 1 + currentGalleryImages.length) % currentGalleryImages.length;
+            updateLightboxUI();
+        }
+
+        function closeLightbox(e) {
+            if(e.target.id === 'lightbox' || e.target.closest('button') === null) {
+                document.getElementById('lightbox').style.display = 'none';
+            }
+        }
+
+        window.addEventListener('keydown', (e) => {
+            const lb = document.getElementById('lightbox');
+            if (lb.style.display === 'flex') {
+                if (e.key === 'ArrowRight') nextImage();
+                if (e.key === 'ArrowLeft') prevImage();
+                if (e.key === 'Escape') lb.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>
